@@ -63,10 +63,6 @@ part_1 :: proc(st: []string) -> int {
 	return ctr
 }
 
-SeenTree :: struct {
-	t1, t2 : Tree
-}
-
 part_2 :: proc(st: []string) -> int {
 	trees := make(map[Tree]struct{})
 	defer delete(trees)
@@ -85,19 +81,12 @@ part_2 :: proc(st: []string) -> int {
 			poss_tree1 := Tree{tree.x-y_dist, tree.y+x_dist}
 			poss_tree2 := Tree{tree2.x-y_dist, tree2.y+x_dist}
 			
-			poss_tree3 := Tree{tree.x+y_dist, tree.y-x_dist}
-			poss_tree4 := Tree{tree2.x+y_dist, tree2.y-x_dist}
-
-
 			if (poss_tree1 in trees && poss_tree2 in trees){
 				ctr += 1
 			} 
-			if (poss_tree3 in trees && poss_tree4 in trees) {
-				ctr += 1
-			}
 		}
 	}
-	return ctr / 8
+	return ctr / 4 
 }
 
 populate_trees :: proc(lines: []string, trees: ^map[Tree]struct{}) {
