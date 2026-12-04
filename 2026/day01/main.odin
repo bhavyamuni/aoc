@@ -45,7 +45,6 @@ part_1 :: proc(ctr: ^map[int]int) -> int {
 	}
 	
 	return out
-
 }
 
 
