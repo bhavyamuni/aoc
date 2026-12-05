@@ -25,7 +25,6 @@ Tree :: struct {
 	x,y: int
 }
 
-
 part_1 :: proc(st: []string) -> int {
 	trees := make(map[Tree]struct{})
 	defer delete(trees)
