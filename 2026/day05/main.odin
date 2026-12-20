@@ -2,6 +2,7 @@ package main
 
 import "core:fmt"
 import "core:os"
+import "core:slice"
 import "core:strconv"
 import "core:strings"
 
@@ -33,6 +34,7 @@ Type :: enum {
 	Replace,
 	Octal,
 	Backspace,
+	Invalid,
 }
 
 create_instruction :: proc(inp: string) -> Instruction {
@@ -54,7 +56,8 @@ create_instruction :: proc(inp: string) -> Instruction {
 	}
 
 	val, ok := strconv.parse_int(inp)
-	return Instruction{Type.Append, val, 0}
+	if ok do return Instruction{Type.Append, val, 0}
+	return Instruction{Type.Invalid, 0, 0}
 }
 
 parse_instruction :: proc(ins: Instruction, value: int) -> int {
@@ -78,11 +81,36 @@ parse_instruction :: proc(ins: Instruction, value: int) -> int {
 			fmt.tprint(ins.value),
 			fmt.tprint(ins.value2),
 		)
-		defer delete(all)
+		defer {
+			if allocated do delete(all)
+		}
 		val, ok := strconv.parse_int(all)
 		return val
+	case .Invalid:
+		return value
 	}
 	return value
+}
+
+backtrack :: proc(set: ^map[Instruction]struct{}) -> int {
+
+	seen := make(map[int]struct{})
+	defer delete(seen)
+
+	recur :: proc(curr: int, depth: int, seen: ^map[int]struct{}, set: ^map[Instruction]struct{}) {
+		seen^[curr] = {}
+		// if depth < 3 {
+		for ins in set^ {
+			new_val := parse_instruction(ins, curr)
+
+			if (len(fmt.tprint(new_val)) <= 4) && !(new_val in seen) do recur(new_val, depth + 1, seen, set)
+			// }
+		}}
+	recur(0, 0, &seen, set)
+	tot := 0
+	// fmt.println(seen)
+	for k in seen do tot += k
+	return tot
 }
 
 part_1 :: proc(st: []string) -> int {
@@ -92,11 +120,15 @@ part_1 :: proc(st: []string) -> int {
 
 		parts := strings.split(line, "] ")
 		defer delete(parts)
+		// fmt.println(parts)
 		for part in parts {
+			if part == "" do continue
 			ins := create_instruction(part[1:])
-			instruction_set[ins] = {}
+			if ins.type != Type.Invalid do instruction_set[ins] = {}
 		}
-		fmt.println(instruction_set)
+		// fmt.println(instruction_set)
+		fmt.println(backtrack(&instruction_set))
+
 	}
 
 	return 0
